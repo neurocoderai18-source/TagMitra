@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f97316">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="TagMitra — Detect unauthorized FASTag toll deductions using GPS evidence and transaction analysis.">
+<title>TagMitra · FASTag Fraud Detection</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.min.js">
+<link rel="stylesheet" href="tagmitra.css">
+</head>
+<body class="light-mode" id="app-body">
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen" class="loading-screen">
+  <div class="loader-content">
+    <div class="loader-icon"><i class="fas fa-shield-halved"></i></div>
+    <h2>TagMitra</h2>
+    <p>Loading FASTag fraud detection system...</p>
+    <div class="loader-bar"><div class="loader-progress"></div></div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATIONS -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- NAVBAR -->
+<nav id="navbar" class="navbar">
+  <div class="nav-left">
+    <button id="sidebar-toggle" class="nav-icon-btn" title="Toggle Sidebar"><i class="fas fa-bars"></i></button>
+    <a href="#" class="nav-brand" onclick="navigate('landing');return false;">
+      <i class="fas fa-shield-halved brand-icon"></i>
+      <span class="brand-text">TagMitra</span>
+    </a>
+  </div>
+  <div class="nav-center">
+    <div class="search-box" id="global-search-box">
+      <i class="fas fa-search search-icon"></i>
+      <input type="text" id="global-search" placeholder="Search transactions, vehicles, cases..." autocomplete="off">
+      <div id="search-results" class="search-results hidden"></div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <button id="theme-toggle" class="nav-icon-btn" title="Toggle Dark/Light Mode"><i class="fas fa-moon"></i></button>
+    <div class="nav-notifications" id="nav-notifications">
+      <button class="nav-icon-btn" title="Notifications"><i class="fas fa-bell"></i><span class="badge" id="notif-badge">0</span></button>
+      <div class="dropdown-menu notif-dropdown hidden" id="notif-dropdown">
+        <h4>Notifications</h4>
+        <div id="notif-list"></div>
+      </div>
+    </div>
+    <div class="nav-user" id="nav-user">
+      <button class="user-btn" id="user-menu-btn">
+        <div class="avatar" id="nav-avatar"><i class="fas fa-user"></i></div>
+        <span id="nav-username">Guest</span>
+        <i class="fas fa-chevron-down"></i>
+      </button>
+      <div class="dropdown-menu user-dropdown hidden" id="user-dropdown">
+        <a href="#" onclick="navigate('profile');return false;"><i class="fas fa-user-circle"></i> My Profile</a>
+        <a href="#" onclick="navigate('settings');return false;"><i class="fas fa-cog"></i> Settings</a>
+        <a href="#" onclick="navigate('activity');return false;"><i class="fas fa-history"></i> Activity History</a>
+        <hr>
+        <a href="#" id="auth-action" onclick="handleAuthAction();return false;"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- SIDEBAR -->
+<aside id="sidebar" class="sidebar">
+  <div class="sidebar-nav">
+    <a href="#" class="sidebar-link active" data-page="landing" onclick="navigate('landing');return false;"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="#" class="sidebar-link" data-page="dashboard" onclick="navigate('dashboard');return false;"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+    <a href="#" class="sidebar-link" data-page="vehicles" onclick="navigate('vehicles');return false;"><i class="fas fa-car"></i><span>Vehicles</span></a>
+    <a href="#" class="sidebar-link" data-page="gps" onclick="navigate('gps');return false;"><i class="fas fa-map-marker-alt"></i><span>GPS Tracking</span></a>
+    <a href="#" class="sidebar-link" data-page="transactions" onclick="navigate('transactions');return false;"><i class="fas fa-receipt"></i><span>Transactions</span></a>
+    <a href="#" class="sidebar-link" data-page="audit" onclick="navigate('audit');return false;"><i class="fas fa-search-dollar"></i><span>Fraud Scanner</span></a>
+    <a href="#" class="sidebar-link" data-page="complaints" onclick="navigate('complaints');return false;"><i class="fas fa-file-alt"></i><span>Complaints</span></a>
+    <a href="#" class="sidebar-link" data-page="map" onclick="navigate('map');return false;"><i class="fas fa-map"></i><span>Toll Map</span></a>
+    <a href="#" class="sidebar-link" data-page="reports" onclick="navigate('reports');return false;"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+    <hr class="sidebar-divider">
+    <a href="#" class="sidebar-link" data-page="about" onclick="navigate('about');return false;"><i class="fas fa-info-circle"></i><span>About Us</span></a>
+    <a href="#" class="sidebar-link" data-page="contact" onclick="navigate('contact');return false;"><i class="fas fa-envelope"></i><span>Contact Us</span></a>
+    <a href="#" class="sidebar-link" data-page="faq" onclick="navigate('faq');return false;"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+    <a href="#" class="sidebar-link" data-page="privacy" onclick="navigate('privacy');return false;"><i class="fas fa-user-shield"></i><span>Privacy Policy</span></a>
+    <a href="#" class="sidebar-link" data-page="terms" onclick="navigate('terms');return false;"><i class="fas fa-file-contract"></i><span>Terms & Conditions</span></a>
+    <hr class="sidebar-divider" id="admin-divider" style="display:none;">
+    <a href="#" class="sidebar-link" data-page="admin" onclick="navigate('admin');return false;" id="admin-link" style="display:none;"><i class="fas fa-user-shield"></i><span>Admin Panel</span></a>
+  </div>
+  <div class="sidebar-footer">
+    <div class="service-status" id="service-status">
+      <span class="status-dot online"></span>
+      <span>Service Online</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main id="main-content" class="main-content">
+
+<!-- ======== LANDING PAGE ======== -->
+<section id="page-landing" class="page active">
+  <div class="landing-hero">
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-shield-halved"></i> FASTag Fraud Detection</div>
+      <h1>Stop Paying for<br><span class="gradient-text">Ghost Tolls</span></h1>
+      <p class="hero-subtitle">TagMitra uses real GPS evidence and intelligent transaction analysis to detect unauthorized FASTag deductions. Protect your money with India's first open-source toll fraud detection system.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg" onclick="navigate('dashboard')"><i class="fas fa-rocket"></i> Get Started</button>
+        <button class="btn btn-outline btn-lg" onclick="navigate('audit')"><i class="fas fa-play-circle"></i> Try Demo</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>5</strong><span>Fraud Types Detected</span></div>
+        <div class="hero-stat"><strong>40+</strong><span>Toll Plazas Covered</span></div>
+        <div class="hero-stat"><strong>Real</strong><span>GPS Evidence</span></div>
+        <div class="hero-stat"><strong>Free</strong><span>Open Source</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="landing-features">
+    <h2 class="section-title">How TagMitra Protects You</h2>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon"><i class="fas fa-bolt"></i></div><h3>Impossible Journey Detection</h3><p>Flags consecutive toll crossings that require physically impossible travel speeds.</p></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fas fa-clone"></i></div><h3>Duplicate Charge Detection</h3><p>Identifies double-charged tolls at the same plaza within seconds of each other.</p></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fas fa-car-side"></i></div><h3>Wrong Class Detection</h3><p>Catches overcharges when your car is billed as a truck or multi-axle vehicle.</p></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fas fa-ghost"></i></div><h3>Phantom Toll Detection</h3><p>Spots isolated tolls far from your travel route that you never actually crossed.</p></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fas fa-map-marked-alt"></i></div><h3>Real GPS Evidence</h3><p>Uses your phone's actual GPS to prove where your vehicle really was.</p></div>
+      <div class="feature-card"><div class="feature-icon"><i class="fas fa-file-pdf"></i></div><h3>Automated Complaints</h3><p>Generates ready-to-file complaint packets with all evidence for NHAI and your bank.</p></div>
+    </div>
+  </div>
+  <div class="landing-cta">
+    <h2>Ready to find your ghost tolls?</h2>
+    <p>Upload your FASTag statement or use our demo data to see TagMitra in action.</p>
+    <button class="btn btn-primary btn-lg" onclick="navigate('audit')"><i class="fas fa-search-dollar"></i> Start Scanning Now</button>
+  </div>
+</section>
+
+<!-- ======== AUTH PAGES ======== -->
+<section id="page-login" class="page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <i class="fas fa-shield-halved auth-logo"></i>
+        <h2>Sign In to TagMitra</h2>
+        <p>Access your vehicles, transactions and evidence</p>
+      </div>
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Email or Username</label>
+          <input type="text" id="login-username" required minlength="3" maxlength="80" placeholder="Enter your email or username" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password</label>
+          <div class="password-input">
+            <input type="password" id="login-password" required minlength="12" maxlength="256" placeholder="Enter your password" autocomplete="current-password">
+            <button type="button" class="password-toggle" onclick="togglePassword('login-password')"><i class="fas fa-eye"></i></button>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="checkbox-label"><input type="checkbox" id="remember-me"> Remember me</label>
+          <a href="#" onclick="navigate('forgot-password');return false;" class="form-link">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <div id="login-error" class="form-error hidden"></div>
+      </form>
+      <div class="auth-divider"><span>or</span></div>
+      <button class="btn btn-google btn-block" id="google-signin-btn" disabled title="Configure Google OAuth to enable">
+        <i class="fab fa-google"></i> Sign in with Google
+      </button>
+      <button class="btn btn-outline btn-block" onclick="guestLogin()">
+        <i class="fas fa-user-secret"></i> Continue as Guest
+      </button>
+      <div class="auth-footer">
+        Don't have an account? <a href="#" onclick="navigate('register');return false;">Create Account</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="page-register" class="page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <i class="fas fa-shield-halved auth-logo"></i>
+        <h2>Create Account</h2>
+        <p>Start detecting FASTag fraud today</p>
+      </div>
+      <form id="register-form" class="auth-form">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Email or Username</label>
+          <input type="text" id="reg-username" required minlength="3" maxlength="80" placeholder="Choose a username or enter email" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Password (min 12 characters)</label>
+          <div class="password-input">
+            <input type="password" id="reg-password" required minlength="12" maxlength="256" placeholder="Create a strong password" autocomplete="new-password">
+            <button type="button" class="password-toggle" onclick="togglePassword('reg-password')"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="password-strength" id="password-strength"></div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> Confirm Password</label>
+          <input type="password" id="reg-confirm" required minlength="12" maxlength="256" placeholder="Confirm your password" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        <div id="register-error" class="form-error hidden"></div>
+      </form>
+      <div class="auth-footer">
+        Already have an account? <a href="#" onclick="navigate('login');return false;">Sign In</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="page-forgot-password" class="page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <i class="fas fa-key auth-logo"></i>
+        <h2>Reset Password</h2>
+        <p>Enter your username to reset your password</p>
+      </div>
+      <form id="forgot-form" class="auth-form">
+        <div class="form-group">
+          <label><i class="fas fa-user"></i> Email or Username</label>
+          <input type="text" id="forgot-username" required placeholder="Enter your email or username">
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lock"></i> New Password (min 12 characters)</label>
+          <input type="password" id="forgot-new-password" required minlength="12" maxlength="256" placeholder="Enter new password">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Reset Password</button>
+        <div id="forgot-error" class="form-error hidden"></div>
+      </form>
+      <div class="auth-footer">
+        <a href="#" onclick="navigate('login');return false;">← Back to Sign In</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== DASHBOARD ======== -->
+<section id="page-dashboard" class="page">
+  <div class="page-header">
+    <div>
+      <h1 id="welcome-msg">Welcome to TagMitra</h1>
+      <p class="page-subtitle">Your FASTag fraud detection dashboard</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="navigate('audit')"><i class="fas fa-search-dollar"></i> Scan Statement</button>
+      <button class="btn btn-outline" onclick="loadDemoData()"><i class="fas fa-play"></i> Load Demo</button>
+    </div>
+  </div>
+  <div class="stats-grid" id="dashboard-stats">
+    <div class="stat-card"><div class="stat-icon bg-blue"><i class="fas fa-car"></i></div><div class="stat-info"><span class="stat-number" id="stat-vehicles">0</span><span class="stat-label">Vehicles</span></div></div>
+    <div class="stat-card"><div class="stat-icon bg-green"><i class="fas fa-receipt"></i></div><div class="stat-info"><span class="stat-number" id="stat-transactions">0</span><span class="stat-label">Transactions</span></div></div>
+    <div class="stat-card"><div class="stat-icon bg-red"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-info"><span class="stat-number" id="stat-flagged">0</span><span class="stat-label">Flagged</span></div></div>
+    <div class="stat-card"><div class="stat-icon bg-orange"><i class="fas fa-indian-rupee-sign"></i></div><div class="stat-info"><span class="stat-number" id="stat-risk">₹0</span><span class="stat-label">At Risk</span></div></div>
+    <div class="stat-card"><div class="stat-icon bg-purple"><i class="fas fa-file-alt"></i></div><div class="stat-info"><span class="stat-number" id="stat-complaints">0</span><span class="stat-label">Complaints</span></div></div>
+    <div class="stat-card"><div class="stat-icon bg-teal"><i class="fas fa-chart-line"></i></div><div class="stat-info"><span class="stat-number" id="stat-score">—</span><span class="stat-label">Risk Score</span></div></div>
+  </div>
+  <div class="dashboard-grid">
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-chart-area"></i> Transaction Trends</h3></div>
+      <div class="card-body"><canvas id="trend-chart" height="250"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-chart-doughnut"></i> Fraud Distribution</h3></div>
+      <div class="card-body"><canvas id="fraud-chart" height="250"></canvas></div>
+    </div>
+    <div class="card full-width">
+      <div class="card-header"><h3><i class="fas fa-clock"></i> Recent Activity</h3><button class="btn btn-sm btn-outline" onclick="navigate('activity')">View All</button></div>
+      <div class="card-body" id="recent-activity">
+        <div class="empty-state"><i class="fas fa-history"></i><p>No recent activity. Start by scanning a FASTag statement.</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-bell"></i> Fraud Alerts</h3></div>
+      <div class="card-body" id="fraud-alerts">
+        <div class="empty-state"><i class="fas fa-check-circle"></i><p>No fraud alerts. Everything looks clean!</p></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-bullseye"></i> Quick Actions</h3></div>
+      <div class="card-body">
+        <div class="quick-actions">
+          <button class="quick-action" onclick="navigate('vehicles')"><i class="fas fa-plus-circle"></i><span>Add Vehicle</span></button>
+          <button class="quick-action" onclick="navigate('gps')"><i class="fas fa-satellite-dish"></i><span>Start GPS Trip</span></button>
+          <button class="quick-action" onclick="navigate('audit')"><i class="fas fa-upload"></i><span>Upload Statement</span></button>
+          <button class="quick-action" onclick="navigate('reports')"><i class="fas fa-download"></i><span>Download Report</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== VEHICLES ======== -->
+<section id="page-vehicles" class="page">
+  <div class="page-header">
+    <div><h1><i class="fas fa-car"></i> Vehicle Management</h1><p class="page-subtitle">Manage your registered vehicles</p></div>
+    <button class="btn btn-primary" onclick="showAddVehicle()"><i class="fas fa-plus"></i> Add Vehicle</button>
+  </div>
+  <div class="vehicles-grid" id="vehicles-list">
+    <div class="empty-state"><i class="fas fa-car"></i><p>No vehicles registered. Add your first vehicle to start tracking.</p><button class="btn btn-primary" onclick="showAddVehicle()">Add Vehicle</button></div>
+  </div>
+</section>
+
+<!-- ======== GPS TRACKING ======== -->
+<section id="page-gps" class="page">
+  <div class="page-header">
+    <div><h1><i class="fas fa-map-marker-alt"></i> GPS Location Verification</h1><p class="page-subtitle">Track your vehicle location near toll plazas</p></div>
+  </div>
+  <div class="gps-container">
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-satellite-dish"></i> Trip GPS</h3></div>
+      <div class="card-body">
+        <div class="gps-status" id="gps-status-panel">
+          <div class="gps-indicator" id="gps-indicator"><i class="fas fa-location-crosshairs"></i></div>
+          <p id="gps-status-text">GPS sharing is off. Select a vehicle and start a trip.</p>
+          <div class="gps-info" id="gps-info" style="display:none;">
+            <div><label>Latitude</label><span id="gps-lat">—</span></div>
+            <div><label>Longitude</label><span id="gps-lon">—</span></div>
+            <div><label>Accuracy</label><span id="gps-acc">—</span></div>
+            <div><label>Last Fix</label><span id="gps-time">—</span></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Select Vehicle</label>
+          <select id="gps-vehicle-select"><option value="">— Select a vehicle —</option></select>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" id="gps-start-btn" onclick="startGpsTrip()"><i class="fas fa-play"></i> Start GPS Trip</button>
+          <button class="btn btn-danger" id="gps-stop-btn" onclick="stopGpsTrip()" style="display:none;"><i class="fas fa-stop"></i> Stop Trip</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-map"></i> Live Map</h3></div>
+      <div class="card-body"><div id="gps-map" style="height:400px;border-radius:12px;"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== TRANSACTIONS ======== -->
+<section id="page-transactions" class="page">
+  <div class="page-header">
+    <div><h1><i class="fas fa-receipt"></i> Transaction History</h1><p class="page-subtitle">View and filter all toll transactions</p></div>
+    <div class="page-actions">
+      <button class="btn btn-outline" onclick="exportTransactions('csv')"><i class="fas fa-file-csv"></i> Export CSV</button>
+      <button class="btn btn-outline" onclick="exportTransactions('pdf')"><i class="fas fa-file-pdf"></i> Export PDF</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <div class="filters-row">
+        <input type="text" id="txn-search" placeholder="Search transactions..." class="filter-input">
+        <select id="txn-filter-status" class="filter-select">
+          <option value="">All Status</option>
+          <option value="clean">Clean</option>
+          <option value="flagged">Flagged</option>
+          <option value="disputed">Disputed</option>
+        </select>
+        <select id="txn-filter-vehicle" class="filter-select"><option value="">All Vehicles</option></select>
+        <input type="date" id="txn-date-from" class="filter-input" placeholder="From date">
+        <input type="date" id="txn-date-to" class="filter-input" placeholder="To date">
+        <select id="txn-sort" class="filter-select">
+          <option value="date-desc">Newest First</option>
+          <option value="date-asc">Oldest First</option>
+          <option value="amount-desc">Highest Amount</option>
+          <option value="amount-asc">Lowest Amount</option>
+        </select>
+      </div>
+      <div class="table-container">
+        <table class="data-table" id="transactions-table">
+          <thead>
+            <tr>
+              <th>Transaction ID</th><th>Date & Time</th><th>Plaza</th><th>Amount</th><th>Vehicle</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="transactions-tbody"></tbody>
+        </table>
+      </div>
+      <div class="pagination" id="txn-pagination"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== FRAUD SCANNER / AUDIT ======== -->
+<section id="page-audit" class="page">
+  <div class="page-header">
+    <div><h1><i class="fas fa-search-dollar"></i> FASTag Fraud Scanner</h1><p class="page-subtitle">Upload your statement to detect ghost tolls</p></div>
+  </div>
+  <div class="audit-container">
+    <div class="card">
+      <div class="card-header"><h3><i class="fas fa-upload"></i> Upload Statement</h3></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label>Vehicle Class</label>
+          <select id="audit-vehicle-class">
+            <option value="car" selected>Car / Jeep / SUV (Class 1)</option>
+            <option value="lcv">LCV / Mini Bus (Class 2)</option>
+            <option value="bus_truck">Bus / Truck (Class 3)</option>
+            <option value="multi_axle">Multi-Axle (Class 4+)</option>
+          </select>
+        </div>
+        <div class="upload-zone" id="upload-zone">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <p>Drag & drop your CSV or JSON file here</p>
+          <span>or</span>
+          <div class="upload-buttons">
+            <label class="btn btn-primary"><i class="fas fa-file-csv"></i> Upload CSV/JSON<input type="file" id="audit-file" accept=".csv,.json" hidden></label>
+            <label class="btn btn-outline"><i class="fas fa-camera"></i> Upload Statement Image<input type="file" id="audit-image" accept="image/*" hidden></label>
+          </div>
+        </div>
+        <div class="btn-group" style="margin-top:16px;">
+          <button class="btn btn-primary" onclick="loadDemoData()"><i class="fas fa-play"></i> Load Demo Data</button>
+          <button class="btn btn-outline" onclick="loadConnectedDemo()"><i class="fas fa-satellite-dish"></i> Sample Provider Activity</button>
+        </div>
+        <div id="audit-status" class="status-msg hidden"></div>
+      </div>
+    </div>
+    <!-- Audit Results -->
+    <div id="audit-results" class="hidden">
+      <div class="stats-grid audit-stats">
+        <div class="stat-card"><div class="stat-icon bg-blue"><i class="fas fa-receipt"></i></div><div class="stat-info"><span class="stat-number" id="audit-total">0</span><span class="stat-label">Transactions</span></div></div>
+        <div class="stat-card"><div class="stat-icon bg-red"><i class="fas fa-exclamation-triangle"></i></div><div class="stat-info"><span class="stat-number" id="audit-findings">0</span><span class="stat-label">Issues Found</span></div></div>
+        <div class="stat-card"><div class="stat-icon bg-orange"><i class="fas fa-indian-rupee-sign"></i></div><div class="stat-info"><span class="stat-number" id="audit-risk">₹0</span><span class="stat-label">At Risk</span></div></div>
+        <div class="stat-card"><div class="stat-icon bg-green"><i class="fas fa-check-circle"></i></div><div class="stat-info"><span class="stat-number" id="audit-clean">0</span><span class="stat-label">Clean</span></div></div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-map"></i> Toll Plaza Map</h3></div>
+          <div class="card-body"><div id="audit-map" style="height:400px;border-radius:12px;"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-list"></i> Findings</h3></div>
+          <div class="card-body" id="audit-findings-list"></div>
+        </div>
+      </div>
+      <div class="card full-width">
+        <div class="card-header"><h3><i class="fas fa-table"></i> Transaction Details</h3></div>
+        <div class="card-body" id="audit-transactions-list"></div>
+      </div>
+      <div class="card full-width">
+        <div class="card-body">
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="generateComplaint()"><i class="fas fa-file-alt"></i> Generate Complaint</button>
+            <button class="btn btn-outline" onclick="downloadReport('pdf')"><i class="fas fa-file-pdf"></i> Download PDF Report</button>
+            <button class="btn btn-outline" onclick="downloadReport('csv')"><i class="fas fa-file-csv"></i> Download CSV Report</button>
+            <button class="btn btn-outline" onclick="downloadReport('json')"><i class="fas fa-file-code"></i> Download JSON Evidence</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== COMPLAINTS ======== -->
+<section id="page-complaints" class="page">
+  <div class="page-header">
+    <div><h1><i class="fas fa-file-alt"></i> Complaint Tracking</h1><p class="page-subtitle">Track and manage your FASTag complaints</p></div>
+    <button class="btn btn-primary" onclick="navigate('audit')"><i class="fas fa-plus"></i> New Complaint</button>
+  </div>
+  <div class="complaints-list" id="complaints-list">
+    <div class="empty-state"><i class="fas fa-file-alt"></i><p>No complaints filed yet. Scan a statement to find issues and generate complaints.</p></div>
+  </div>
+</section>
+
+<!-- ======== INTERACTIVE MAP ======== -->
+<section id="page-map" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-map"></i> Interactive Toll Map</h1><p class="page-subtitle">Explore all supported toll plazas across India</p></div></div>
+  <div class="card full-width"><div class="card-body"><div id="india-map" style="height:600px;border-radius:12px;"></div></div></div>
+</section>
+
+<!-- ======== REPORTS ======== -->
+<section id="page-reports" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-chart-bar"></i> Reports & Analytics</h1><p class="page-subtitle">Comprehensive spending and fraud analysis</p></div></div>
+  <div class="dashboard-grid">
+    <div class="card"><div class="card-header"><h3><i class="fas fa-chart-line"></i> Monthly Spending</h3></div><div class="card-body"><canvas id="monthly-chart" height="300"></canvas></div></div>
+    <div class="card"><div class="card-header"><h3><i class="fas fa-chart-pie"></i> Fraud Types</h3></div><div class="card-body"><canvas id="fraud-type-chart" height="300"></canvas></div></div>
+    <div class="card full-width">
+      <div class="card-body">
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="downloadReport('pdf')"><i class="fas fa-file-pdf"></i> Download Full Report (PDF)</button>
+          <button class="btn btn-outline" onclick="downloadReport('csv')"><i class="fas fa-file-csv"></i> Download Data (CSV)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== PROFILE ======== -->
+<section id="page-profile" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-user-circle"></i> My Profile</h1></div></div>
+  <div class="profile-container">
+    <div class="card">
+      <div class="card-body">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profile-avatar"><i class="fas fa-user"></i></div>
+          <div class="profile-info">
+            <h2 id="profile-name">Guest User</h2>
+            <p id="profile-email">Not signed in</p>
+            <span class="badge-role" id="profile-role">Guest</span>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div><label>Vehicles</label><strong id="profile-vehicles">0</strong></div>
+          <div><label>Scans Done</label><strong id="profile-scans">0</strong></div>
+          <div><label>Complaints</label><strong id="profile-complaints">0</strong></div>
+          <div><label>Member Since</label><strong id="profile-since">—</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Edit Profile</h3></div>
+      <div class="card-body">
+        <form id="profile-form">
+          <div class="form-group"><label>Display Name</label><input type="text" id="edit-display-name" placeholder="Your name"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="edit-email" placeholder="your@email.com"></div>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Change Password</h3></div>
+      <div class="card-body">
+        <form id="change-password-form">
+          <div class="form-group"><label>Current Password</label><input type="password" id="current-password" required></div>
+          <div class="form-group"><label>New Password</label><input type="password" id="new-password" required minlength="12"></div>
+          <div class="form-group"><label>Confirm New Password</label><input type="password" id="confirm-new-password" required></div>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h3>Account Settings</h3></div>
+      <div class="card-body">
+        <div class="settings-group">
+          <div class="setting-item"><span>Email Notifications</span><label class="switch"><input type="checkbox" id="setting-email-notif"><span class="slider"></span></label></div>
+          <div class="setting-item"><span>Fraud Alerts</span><label class="switch"><input type="checkbox" id="setting-fraud-alerts" checked><span class="slider"></span></label></div>
+          <div class="setting-item"><span>Auto-scan on Upload</span><label class="switch"><input type="checkbox" id="setting-auto-scan" checked><span class="slider"></span></label></div>
+        </div>
+        <hr>
+        <button class="btn btn-danger" onclick="deleteAccount()"><i class="fas fa-trash"></i> Delete Account</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== SETTINGS ======== -->
+<section id="page-settings" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-cog"></i> Settings</h1></div></div>
+  <div class="card"><div class="card-header"><h3>Appearance</h3></div><div class="card-body">
+    <div class="settings-group">
+      <div class="setting-item"><span>Dark Mode</span><label class="switch"><input type="checkbox" id="setting-dark-mode" onchange="toggleTheme()"><span class="slider"></span></label></div>
+      <div class="setting-item"><span>Compact View</span><label class="switch"><input type="checkbox" id="setting-compact"><span class="slider"></span></label></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ======== ACTIVITY HISTORY ======== -->
+<section id="page-activity" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-history"></i> Activity History</h1></div></div>
+  <div class="card"><div class="card-body" id="activity-timeline">
+    <div class="empty-state"><i class="fas fa-history"></i><p>No activity recorded yet.</p></div>
+  </div></div>
+</section>
+
+<!-- ======== ABOUT US ======== -->
+<section id="page-about" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-info-circle"></i> About TagMitra</h1></div></div>
+  <div class="content-page">
+    <div class="card"><div class="card-body">
+      <h2>Our Mission</h2>
+      <p>TagMitra is India's first open-source FASTag fraud detection platform. We help vehicle owners identify unauthorized toll deductions by combining GPS evidence with intelligent transaction analysis.</p>
+      <h3>How It Works</h3>
+      <ol>
+        <li><strong>Upload your statement</strong> — CSV, JSON, or screenshot of your FASTag transaction history</li>
+        <li><strong>Automatic analysis</strong> — Our 5-layer detection engine scans for impossible journeys, duplicate charges, wrong vehicle classes, phantom tolls, and missing exemptions</li>
+        <li><strong>GPS verification</strong> — Real browser GPS proves where your vehicle actually was</li>
+        <li><strong>Generate evidence</strong> — Downloadable complaint packets with all evidence for NHAI, your bank, or consumer court</li>
+      </ol>
+      <h3>Technology Stack</h3>
+      <ul>
+        <li><strong>Backend:</strong> Python on AWS EC2 with DynamoDB</li>
+        <li><strong>Frontend:</strong> Vanilla JavaScript with Leaflet.js maps</li>
+        <li><strong>Cloud:</strong> AWS CloudFront (HTTPS), S3 (evidence), SES (alerts)</li>
+        <li><strong>Data:</strong> NETC January 2025 toll plaza directory (40+ plazas)</li>
+      </ul>
+      <h3>Team</h3>
+      <p>Built by passionate students for the Campus to Cloud Hackathon sponsored by AWS.</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ======== CONTACT US ======== -->
+<section id="page-contact" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-envelope"></i> Contact Us</h1></div></div>
+  <div class="content-page"><div class="card"><div class="card-body">
+    <div class="contact-grid">
+      <div>
+        <h3>Get in Touch</h3>
+        <div class="contact-info">
+          <p><i class="fas fa-envelope"></i> support@tagmitra.in</p>
+          <p><i class="fas fa-phone"></i> +91-XXXX-XXXXXX</p>
+          <p><i class="fas fa-map-marker-alt"></i> IIT Bombay, Mumbai, India</p>
+        </div>
+      </div>
+      <form id="contact-form" class="auth-form">
+        <div class="form-group"><label>Name</label><input type="text" required placeholder="Your name"></div>
+        <div class="form-group"><label>Email</label><input type="email" required placeholder="your@email.com"></div>
+        <div class="form-group"><label>Subject</label><input type="text" required placeholder="Subject"></div>
+        <div class="form-group"><label>Message</label><textarea rows="5" required placeholder="Your message..."></textarea></div>
+        <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+      </form>
+    </div>
+  </div></div></div>
+</section>
+
+<!-- ======== FAQ ======== -->
+<section id="page-faq" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-question-circle"></i> Frequently Asked Questions</h1></div></div>
+  <div class="content-page"><div class="card"><div class="card-body">
+    <div class="faq-list">
+      <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)"><span>What is TagMitra?</span><i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>TagMitra is a FASTag fraud detection tool that analyzes your toll transaction history and uses GPS evidence to identify unauthorized deductions like impossible journeys, duplicate charges, and phantom tolls.</p></div></div>
+      <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)"><span>How does GPS verification work?</span><i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>When you start a GPS trip, your browser requests permission to access your phone's location. TagMitra only captures accurate GPS fixes near supported toll plazas. This proves where your vehicle actually was during toll crossings.</p></div></div>
+      <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)"><span>Is my data safe?</span><i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>Yes. All passwords are salted and hashed with scrypt. Data is stored in isolated DynamoDB accounts. GPS sharing is consent-based and time-limited. Evidence is encrypted at rest using AES-256.</p></div></div>
+      <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)"><span>How do I file a complaint?</span><i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>After TagMitra flags suspicious transactions, click "Generate Complaint" to create a ready-to-file evidence packet. You can then submit it to NHAI (helpline 1033), your FASTag issuing bank, or eDakhal (consumer court).</p></div></div>
+      <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)"><span>What types of fraud can TagMitra detect?</span><i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>Five types: (1) Impossible journeys (physically impossible speeds), (2) Duplicate charges (same plaza, same amount, within seconds), (3) Wrong vehicle class (overcharges), (4) Phantom tolls (tolls far from your route), and (5) Missing return-trip exemptions.</p></div></div>
+      <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this)"><span>Can TagMitra read my SMS messages?</span><i class="fas fa-chevron-down"></i></button><div class="faq-answer"><p>No. A website cannot access your phone's SMS inbox. FASTag debit alerts must be provided via uploaded statements, authorized provider webhooks, or CSV/JSON exports. We designed the system to work without requiring SMS access.</p></div></div>
+    </div>
+  </div></div></div>
+</section>
+
+<!-- ======== PRIVACY POLICY ======== -->
+<section id="page-privacy" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-user-shield"></i> Privacy Policy</h1></div></div>
+  <div class="content-page"><div class="card"><div class="card-body">
+    <p><strong>Last updated:</strong> November 2026</p>
+    <h3>Data We Collect</h3><p>TagMitra collects only the data you explicitly provide: account credentials (hashed), vehicle registrations, uploaded FASTag statements, and GPS fixes during active trips.</p>
+    <h3>How We Use Your Data</h3><p>Your data is used exclusively for toll fraud detection and evidence generation. We never share, sell, or transmit your personal data to third parties.</p>
+    <h3>GPS Privacy</h3><p>GPS is consent-based and time-limited. Only fixes within 2 km of supported toll plazas are retained. Location sharing stops when the trip ends, the page closes, or you stop GPS manually.</p>
+    <h3>Data Retention</h3><p>Account data is retained for 365 days. Trip and evidence data is retained for 90 days. Demo data expires after 24 hours.</p>
+    <h3>Security</h3><p>Passwords use scrypt hashing with per-user salts. Data in transit is protected by HTTPS (TLS 1.2+). Data at rest is encrypted with AES-256.</p>
+    <h3>Your Rights</h3><p>You can delete your account and all associated data at any time from the Profile page.</p>
+  </div></div></div>
+</section>
+
+<!-- ======== TERMS ======== -->
+<section id="page-terms" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-file-contract"></i> Terms & Conditions</h1></div></div>
+  <div class="content-page"><div class="card"><div class="card-body">
+    <p><strong>Last updated:</strong> November 2026</p>
+    <h3>Acceptance</h3><p>By using TagMitra, you agree to these terms. TagMitra is a tool for personal review, not legal advice.</p>
+    <h3>Findings are for Review</h3><p>TagMitra produces review findings, not legal conclusions. Always verify flagged transactions with your FASTag issuer before filing a complaint.</p>
+    <h3>Accuracy</h3><p>Fraud detection relies on toll plaza coordinates from the NETC January 2025 directory and conservative distance calculations. Road distances may differ from straight-line estimates.</p>
+    <h3>Liability</h3><p>TagMitra is provided "as is" without warranty. We are not responsible for incorrect findings, missed fraud, or outcomes of complaints filed based on our analysis.</p>
+    <h3>Acceptable Use</h3><p>Do not use TagMitra to file fraudulent complaints, reverse legitimate tolls, or misrepresent GPS evidence.</p>
+  </div></div></div>
+</section>
+
+<!-- ======== ADMIN PANEL ======== -->
+<section id="page-admin" class="page">
+  <div class="page-header"><div><h1><i class="fas fa-user-shield"></i> Admin Panel</h1></div></div>
+  <div class="admin-tabs">
+    <button class="tab-btn active" onclick="switchAdminTab('users')">Users</button>
+    <button class="tab-btn" onclick="switchAdminTab('records')">Records</button>
+    <button class="tab-btn" onclick="switchAdminTab('analytics')">Analytics</button>
+    <button class="tab-btn" onclick="switchAdminTab('complaints-mgmt')">Complaints</button>
+    <button class="tab-btn" onclick="switchAdminTab('system')">System</button>
+  </div>
+  <div id="admin-content">
+    <div id="admin-users" class="admin-panel">
+      <div class="card"><div class="card-header"><h3>Manage Users</h3></div><div class="card-body">
+        <table class="data-table"><thead><tr><th>Username</th><th>Role</th><th>Vehicles</th><th>Scans</th><th>Created</th><th>Actions</th></tr></thead>
+        <tbody id="admin-users-tbody"></tbody></table>
+      </div></div>
+    </div>
+    <div id="admin-records" class="admin-panel hidden">
+      <div class="card"><div class="card-header"><h3>System Records</h3></div><div class="card-body"><p>Total records in database: <strong id="admin-record-count">—</strong></p></div></div>
+    </div>
+    <div id="admin-analytics" class="admin-panel hidden">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon bg-blue"><i class="fas fa-users"></i></div><div class="stat-info"><span class="stat-number" id="admin-total-users">0</span><span class="stat-label">Total Users</span></div></div>
+        <div class="stat-card"><div class="stat-icon bg-green"><i class="fas fa-search"></i></div><div class="stat-info"><span class="stat-number" id="admin-total-scans">0</span><span class="stat-label">Total Scans</span></div></div>
+        <div class="stat-card"><div class="stat-icon bg-red"><i class="fas fa-bug"></i></div><div class="stat-info"><span class="stat-number" id="admin-total-frauds">0</span><span class="stat-label">Frauds Detected</span></div></div>
+      </div>
+      <div class="card"><div class="card-header"><h3>System Activity</h3></div><div class="card-body"><canvas id="admin-chart" height="300"></canvas></div></div>
+    </div>
+    <div id="admin-complaints-mgmt" class="admin-panel hidden">
+      <div class="card"><div class="card-header"><h3>All Complaints</h3></div><div class="card-body" id="admin-complaints-list"><p>No complaints in system.</p></div></div>
+    </div>
+    <div id="admin-system" class="admin-panel hidden">
+      <div class="card"><div class="card-header"><h3>System Status</h3></div><div class="card-body">
+        <div class="system-info">
+          <p><strong>Server Mode:</strong> <span id="admin-mode">—</span></p>
+          <p><strong>Uptime:</strong> <span id="admin-uptime">—</span></p>
+          <p><strong>Database:</strong> <span id="admin-db">Connected</span></p>
+          <p><strong>Email Service:</strong> <span id="admin-email">—</span></p>
+          <p><strong>GPS Service:</strong> <span id="admin-gps-svc">Active</span></p>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======== 404 PAGE ======== -->
+<section id="page-404" class="page">
+  <div class="error-page">
+    <div class="error-icon"><i class="fas fa-ghost"></i></div>
+    <h1>404</h1>
+    <h2>Page Not Found</h2>
+    <p>Looks like this page has gone ghost... just like those toll charges!</p>
+    <button class="btn btn-primary" onclick="navigate('landing')"><i class="fas fa-home"></i> Go Home</button>
+  </div>
+</section>
+
+</main>
+
+<!-- HELP CHATBOT -->
+<div id="chatbot-container" class="chatbot-container hidden">
+  <div class="chatbot-header">
+    <h4><i class="fas fa-robot"></i> TagMitra Help</h4>
+    <button onclick="toggleChatbot()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="chatbot-messages" id="chatbot-messages">
+    <div class="chat-msg bot"><p>Hi! I'm TagMitra's help assistant. Ask me about toll fraud detection, uploading statements, GPS tracking, or filing complaints.</p></div>
+  </div>
+  <div class="chatbot-input">
+    <input type="text" id="chatbot-input" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendChatMessage()">
+    <button onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+<button class="chatbot-fab" id="chatbot-fab" onclick="toggleChatbot()"><i class="fas fa-comment-dots"></i></button>
+
+<!-- MODALS -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Modal</h3>
+      <button class="modal-close" onclick="closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- FEEDBACK FORM -->
+<div id="feedback-overlay" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header"><h3>Send Feedback</h3><button class="modal-close" onclick="closeFeedback()">&times;</button></div>
+    <div class="modal-body">
+      <form id="feedback-form">
+        <div class="form-group"><label>Type</label><select id="feedback-type"><option>Bug Report</option><option>Feature Request</option><option>General Feedback</option></select></div>
+        <div class="form-group"><label>Description</label><textarea id="feedback-desc" rows="4" required placeholder="Describe your feedback..."></textarea></div>
+        <button type="submit" class="btn btn-primary btn-block">Submit Feedback</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+  <div class="footer-content">
+    <div class="footer-brand">
+      <i class="fas fa-shield-halved"></i>
+      <span>TagMitra</span>
+      <p>Independent FASTag fraud detection · Verify findings with your issuer</p>
+    </div>
+    <div class="footer-links">
+      <div><h4>Product</h4><a href="#" onclick="navigate('about');return false;">About</a><a href="#" onclick="navigate('faq');return false;">FAQ</a><a href="#" onclick="navigate('contact');return false;">Contact</a></div>
+      <div><h4>Legal</h4><a href="#" onclick="navigate('privacy');return false;">Privacy Policy</a><a href="#" onclick="navigate('terms');return false;">Terms</a></div>
+      <div><h4>Help</h4><a href="#" onclick="toggleChatbot();return false;">Help Chat</a><a href="#" onclick="showFeedback();return false;">Report Issue</a><a href="#" onclick="showFeedback();return false;">Feedback</a></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&copy; 2026 TagMitra. Built for Campus to Cloud Hackathon · AWS.</p>
+  </div>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="config.js"></script>
+<script src="tagmitra-app.js"></script>
+</body>
+</html>

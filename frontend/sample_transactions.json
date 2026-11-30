@@ -1,0 +1,48 @@
+[
+  {"plazaName":"Kherki Daula","amount":155,"timestamp":"2026-07-15T08:30:00","transaction_id":"TXN001"},
+  {"plazaName":"Shahjahanpur","amount":125,"timestamp":"2026-07-15T11:45:00","transaction_id":"TXN002"},
+  {"plazaName":"Shahjahanpur","amount":125,"timestamp":"2026-07-15T18:20:00","transaction_id":"TXN003"},
+  {"plazaName":"Kherki Daula","amount":155,"timestamp":"2026-07-15T21:10:00","transaction_id":"TXN004"},
+
+  {"plazaName":"Kundli","amount":95,"timestamp":"2026-08-02T07:00:00","transaction_id":"TXN005"},
+  {"plazaName":"Gharaunda","amount":85,"timestamp":"2026-08-02T08:15:00","transaction_id":"TXN006"},
+  {"plazaName":"Zirakpur","amount":75,"timestamp":"2026-08-02T10:40:00","transaction_id":"TXN007"},
+  {"plazaName":"Zirakpur","amount":75,"timestamp":"2026-08-02T17:30:00","transaction_id":"TXN008"},
+  {"plazaName":"Gharaunda","amount":85,"timestamp":"2026-08-02T19:50:00","transaction_id":"TXN009"},
+  {"plazaName":"Kundli","amount":95,"timestamp":"2026-08-02T21:00:00","transaction_id":"TXN010"},
+
+  {"plazaName":"Kherki Daula","amount":155,"timestamp":"2026-08-20T09:00:00","transaction_id":"TXN011"},
+  {"plazaName":"Shahjahanpur","amount":125,"timestamp":"2026-08-20T12:30:00","transaction_id":"TXN012"},
+
+  {"plazaName":"Kherki Daula","amount":155,"timestamp":"2026-09-05T14:32:00","transaction_id":"TXN013"},
+  {"plazaName":"Krishnagiri","amount":110,"timestamp":"2026-09-05T14:37:00","transaction_id":"TXN_GHOST_1"},
+
+  {"plazaName":"Shahjahanpur","amount":125,"timestamp":"2026-09-10T09:14:22","transaction_id":"TXN014"},
+  {"plazaName":"Shahjahanpur","amount":125,"timestamp":"2026-09-10T09:14:28","transaction_id":"TXN_GHOST_2"},
+  {"plazaName":"Jaipur Ajmer Road","amount":110,"timestamp":"2026-09-10T11:00:00","transaction_id":"TXN015"},
+  {"plazaName":"Jaipur Ajmer Road","amount":110,"timestamp":"2026-09-10T17:00:00","transaction_id":"TXN016"},
+  {"plazaName":"Shahjahanpur","amount":125,"timestamp":"2026-09-10T19:30:00","transaction_id":"TXN017"},
+  {"plazaName":"Kherki Daula","amount":155,"timestamp":"2026-09-10T22:15:00","transaction_id":"TXN018"},
+
+  {"plazaName":"Kherki Daula","amount":530,"timestamp":"2026-09-25T08:00:00","transaction_id":"TXN_GHOST_3"},
+
+  {"plazaName":"Kundli","amount":95,"timestamp":"2026-10-05T06:30:00","transaction_id":"TXN019"},
+  {"plazaName":"Panipat","amount":75,"timestamp":"2026-10-05T07:30:00","transaction_id":"TXN020"},
+  {"plazaName":"Gharaunda","amount":85,"timestamp":"2026-10-05T08:00:00","transaction_id":"TXN021"},
+  {"plazaName":"Gharaunda","amount":85,"timestamp":"2026-10-05T08:00:04","transaction_id":"TXN_GHOST_4"},
+
+  {"plazaName":"Bhubaneswar","amount":110,"timestamp":"2026-10-12T11:30:00","transaction_id":"TXN_GHOST_5"},
+
+  {"plazaName":"Kherki Daula","amount":155,"timestamp":"2026-10-20T09:00:00","transaction_id":"TXN022"},
+  {"plazaName":"Shahjahanpur","amount":125,"timestamp":"2026-10-20T12:00:00","transaction_id":"TXN023"},
+  {"plazaName":"Shahjahanpur","amount":125,"timestamp":"2026-10-20T18:00:00","transaction_id":"TXN_GHOST_6"},
+  {"plazaName":"Kherki Daula","amount":155,"timestamp":"2026-10-20T21:00:00","transaction_id":"TXN024"},
+
+  {"plazaName":"Kherki Daula","amount":155,"timestamp":"2026-11-10T08:45:00","transaction_id":"TXN025"},
+  {"plazaName":"Shahjahanpur","amount":125,"timestamp":"2026-11-10T11:30:00","transaction_id":"TXN026"},
+  {"plazaName":"Jaipur Ajmer Road","amount":110,"timestamp":"2026-11-10T13:00:00","transaction_id":"TXN027"},
+  {"plazaName":"Udaipur","amount":105,"timestamp":"2026-11-10T17:00:00","transaction_id":"TXN028"},
+  {"plazaName":"Ahmedabad","amount":130,"timestamp":"2026-11-11T09:00:00","transaction_id":"TXN029"},
+  {"plazaName":"Vadodara","amount":115,"timestamp":"2026-11-11T11:00:00","transaction_id":"TXN030"},
+  {"plazaName":"Khalapur","amount":190,"timestamp":"2026-11-11T18:00:00","transaction_id":"TXN031"}
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "plazaId": "540002",
+    "name": "Shedung",
+    "lat": 18.947199,
+    "lon": 73.1786522,
+    "state": "Maharashtra"
+  },
+  {
+    "plazaId": "540003",
+    "name": "Khalapur",
+    "lat": 18.801047,
+    "lon": 73.285379,
+    "state": "Maharashtra"
+  },
+  {
+    "plazaId": "540004",
+    "name": "Kusgaon",
+    "lat": 18.760371,
+    "lon": 73.430045,
+    "state": "Maharashtra"
+  },
+  {
+    "plazaId": "540005",
+    "name": "Talegaon",
+    "lat": 18.713938,
+    "lon": 73.645848,
+    "state": "Maharashtra"
+  },
+  {
+    "plazaId": "540009",
+    "name": "Dehuroad NH48",
+    "lat": 18.700286,
+    "lon": 73.692154,
+    "state": "Maharashtra"
+  }
+]
